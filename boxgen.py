@@ -1,7 +1,5 @@
 import numpy as np
 
-
-
 def generator():
     #arr=np.random.randint(1,7, size=(6,6)) #placeholder for a real sudoku puzzle values
 

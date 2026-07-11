@@ -4,9 +4,27 @@ from streamlit_image_coordinates import streamlit_image_coordinates
 from boxgen import newhue #it generates new puzzles and returns two arrays, first one with a few valid values and rest being zeros, and a second one which is fully solved
 
 
+st.set_page_config(page_title="My App", page_icon="🎨", initial_sidebar_state="collapsed")
+
+with st.sidebar:
+    st.header("Huedoku")
+    st.caption("🟥 🟦 🟩 🟨 🟪 🟧")
+    helpbut = st.button("How To Play")
+    with st.expander("Instructions"):
+        if st.button("How To Play?"):
+            st.info("""
+            🎨 Select a color. Click any cell to place it.
+            ✏️ Click a filled cell again to clear it.
+            🎯 Every row, column, and box must contain every color exactly once.
+            💡 Use Hint if you're stuck.
+            🔓 Press Another Puzzle for a new challenge.
+
+            """)
+
+
 
 if "box" not in st.session_state:
-    dificulty=8 #can change with a slider, not added yet
+    dificulty=10 #can change with a slider, not added yet
 
     emptarr, solvearr = newhue(dificulty)
     st.session_state.box = emptarr.copy()
@@ -16,13 +34,19 @@ if "box" not in st.session_state:
 if "q" not in st.session_state:
     st.session_state.q=0
 
+if "diff" not in st.session_state:
+    st.session_state.diff=10
+
+if "hintno" not in st.session_state:
+    st.session_state.hintno=0
+
 if "last_click" not in st.session_state:
     st.session_state.last_click = None
 
 #st.session_state.box
+st.header(":rainbow[HUEDOKU]")
 '''
-# WELCOME TO HUEDOKU
-
+***Sudoku but with a Colorful twist!. Fill out every row, column, and box with every color exactly once.***
 '''
 def cor_color(x,y):
     value=st.session_state.box[x,y]
@@ -100,7 +124,7 @@ def repaint():
 
     dark_edges()
 
-img = np.full((600, 600, 3), [255,255,255], dtype=np.uint8)
+img = np.full((600, 600, 3), [230,230,230], dtype=np.uint8)
 
 #st.image(img)
 
@@ -170,8 +194,10 @@ if click and click != st.session_state.last_click:
 if np.array_equal(st.session_state.box, st.session_state.solved):
     st.balloons()
     st.balloons()
-    st.write("## CONGRATULATIONS! You've solved it!")
+    st.write("## 🎈CONGRATULATIONS!🎈 You've solved it!")
     st.write("### Try Out Another Puzzle!")
+    st.toast("You solved it!", icon="🎉")
+
 
 #st.session_state=q but not yet
 #st.session_state.q=0
@@ -179,35 +205,49 @@ if np.array_equal(st.session_state.box, st.session_state.solved):
 selectcol_text='''
 ##### Tap a color to select it.
 '''
-st.badge("Click a button to select a colour!", icon="🎨",color="violet", help=selectcol_text)
+st.badge("Select a color, then click a cell to place it.!", icon="🎨",color="violet", help=selectcol_text)
 
 col1, col2, col3, col4, col5, col6 = st.columns(6)
 
 with col1:
-    if st.button("GREEN"):
+    if st.button("GREEN", icon="🟢"):
         st.session_state.q=1
 
 with col2:
-    if st.button("PINK"):
+    if st.button("PINK", icon="🎀"):
         st.session_state.q=2
 
 with col3:
-    if st.button("BLUE"):
+    if st.button("BLUE", icon="🔵"):
         st.session_state.q=3
 
 with col4:
-    if st.button("YELLOW"):
+    if st.button("YELLOW", icon="🟡"):
         st.session_state.q=4
 
 with col5:
-    if st.button("PURPLE"):
+    if st.button("PURPLE", icon="🟣"):
         st.session_state.q=5
 
 with col6:
-    if st.button("RED"):
+    if st.button("RED", icon="🔴"):
         st.session_state.q=6
 
-st.write("",st.session_state.q)
+
+cll1, cll2, cll3, cll4 = st.columns(6)
+
+with cll1:
+    st.write("",st.session_state.q)
+
+with cll2:
+        st.badge(f"Difficulty: {st.session_state.diff}", color="red")
+
+with cll3:
+    if st.session_state.diff>0:
+        st.badge(f"Hint: {st.session_state.hintno}", color="red")
+
+
+#st.write("",st.session_state.q)
 st.divider()
 
 def hint(current, solved):
@@ -228,11 +268,12 @@ def hint(current, solved):
 
 hint_text="""
 **Use Hint if stuck.** \n
-Hint reveals the correct colour of
- a random incorrect or empty cell.
+Hint reveals the correct colour of a random incorrect or empty cell.\n
+Click twice to confirm.
 """
 if st.button("Hint", help=hint_text, icon=":material/search:", icon_position="left"):
     hint(st.session_state.box, st.session_state.solved)
+    st.session_state.hintno+=1
 
 def solved_paint():
     for x,y in np.ndindex(st.session_state.solved.shape):
@@ -248,52 +289,68 @@ def solved_paint():
 
     dark_edges()
 
-def show_solved():
-    pass
-if st.button("Show Solution", help="Press twice to show."):
+
+if st.button("Show Solution", icon=":material/lightbulb:", help="Press twice to show."):
     st.session_state.box = st.session_state.solved.copy()
 
-    
-
-diff = st.slider(
+  
+container = st.container(border=True)
+container.markdown('''
+### :red[Difficulty]
+''')
+diff = container.slider(
 "Select difficulty. (Number of fixed cells displayed at the beginning)",
 min_value=2,
 max_value=34,
-value=9,
+value=10,
 step=1
 )
 
-if st.button("Another Puzzle"):
+if container.button("Another Puzzle", icon=":material/autorenew:"):
     #itll call newhue(difficulty) and will change the startstate and solved arrays at the very top and essentially restart the puzzle
     emptarr, solvearr = newhue(diff)
     st.session_state.box = emptarr.copy()
     st.session_state.startstate = emptarr.copy()
     st.session_state.solved = solvearr.copy()
     st.session_state.last_click = None
+    st.session_state.diff=diff
     st.rerun()
 
-st.divider()
-st.badge("How To Play",color="red", width="stretch")
-"""
-### The goal:
+#st.divider()
+st.badge("How To Play",color="yellow", width="stretch")
+
+container2 = st.container(border=True)
+
+container2.markdown("""
+#### Goal:
 Fill every row, column, and box with all colors. Each color must appear exactly once.
 
 ### How to play:
-🎨 Tap a color to select it.
-✏️ Tap an empty cell to fill it. Tap again to clear it.
-✅ Tap over a different color to change it.
-🔓 Use hint to reveal another correct cell. Tap Another Puzzle if you dont like this one.
+🎨 Select a color. Click any cell to place it.
 
-Happy Playing!
-"""
+✏️ Click a filled cell again to clear it.
 
-"""
-more ideas: grander congratulations on solved maybe (done)
-a pretty looking how to play string displayed (done)
-hint button (done i think)
-check and show solution buttons
-maybe redo/undo buttons
-sudoku generator with a button labeled 'Another'(done)
-better ui of the colour buttons
-fixed state of a few selected colours with grey lil dots/circles (done)
-"""
+🎯 Every row, column, and box must contain every color exactly once.
+
+💡 Use Hint if you're stuck.
+
+🔓 Press Another Puzzle for a new challenge.
+
+#### Happy Playing!
+""")
+
+def nuhuh():
+    ny="""
+    more ideas: grander congratulations on solved maybe (done)
+    a pretty looking how to play string displayed (done)
+    hint button (done i think)
+    check and show solution buttons
+    maybe redo/undo buttons
+    sudoku generator with a button labeled 'Another'(done)
+    better ui of the colour buttons
+    fixed state of a few selected colours with grey lil dots/circles (done)
+    """
+
+st.markdown('''
+##### Inspired by :red[*BuzzFeed*]
+''')

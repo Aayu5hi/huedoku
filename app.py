@@ -50,7 +50,6 @@ with st.sidebar:
     "Pink Forest": "backgrounds/pinknature.jpg",
     "Blue City": "backgrounds/fadebluesky.jpg",
     "Pink Sky": "backgrounds/pinksky.jpg",
-    "Greenery": "backgrounds/greennature.jpg",
     "Stars": "backgrounds/stars.jpg",
     "Black Hole": "backgrounds/blackhole.jpg",
     "Colours": "backgrounds/colours.jpg"
@@ -244,8 +243,8 @@ r1,r2,r3=st.columns([1,4,1])
 with r3:
     resi=st.button("Resize")
     if resi:
-        if st.session_state.resi==0:
-            st.session_state.resi=1
+        if st.session_state.resi<2:
+            st.session_state.resi+=1
             st.rerun()
         else:
             st.toast("No changes needed.")

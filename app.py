@@ -130,6 +130,18 @@ if "checkbut" not in st.session_state:
 if "last_click" not in st.session_state:
     st.session_state.last_click = None
 
+if "resi" not in st.session_state:
+    st.session_state.resi=0
+
+if "checktoast" not in st.session_state:
+    st.session_state.checktoast=0
+
+if "hinttoast" not in st.session_state:
+    st.session_state.hinttoast=0
+
+if "anothertoast" not in st.session_state:
+    st.session_state.anothertoast=0
+
 #st.session_state.box
 
 l,c,r=st.columns([1.55,2,1])
@@ -227,6 +239,17 @@ def repaint():
 
 
     dark_edges()
+
+r1,r2,r3=st.columns([1,4,1])
+with r3:
+    resi=st.button("Resize")
+    if resi:
+        if st.session_state.resi==0:
+            st.session_state.resi=1
+            st.rerun()
+        else:
+            st.toast("No changes needed.")
+
 st.divider()
 img = np.full((600, 600, 3), [230,230,230], dtype=np.uint8)
 #st.image(img)
@@ -393,7 +416,7 @@ def color_and_stats():
     #container4 = st.container(border=True)
     cll4, cll1, cll2, cll3, cll5, cll6 = st.columns([1.5,1.3,1,1,1,1])
 
-    cll4.metric("","STATS:")
+    cll4.metric(" ","STATS:", border=False)
 
     if st.session_state.q==1:
         metriccolor="Green"
@@ -472,9 +495,16 @@ with left:
         #if pzzaz:
         #    st.session_state.hintno=0
         st.session_state.hintno+=1
-        st.toast("Here's one corrected cell", icon=":material/check_circle:")
+        st.session_state.hinttoast=1
+
+        #st.toast("Here's one corrected cell", icon=":material/check_circle:")
 
         st.rerun()
+
+if st.session_state.hinttoast==1:
+    st.toast("Here's one corrected cell", icon=":material/check_circle:")
+    st.session_state.hinttoast=0
+
 
 def solved_paint():
     for x,y in np.ndindex(st.session_state.solved.shape):
@@ -495,8 +525,11 @@ with middle:
     if chucky:
         st.session_state.checkbut=1
         st.session_state.checksno+=1
-        st.toast("Almost there!", icon=":material/north_east:")
+        st.session_state.checktoast=1
         st.rerun()
+if st.session_state.checktoast==1:
+    st.toast("Almost there!", icon=":material/north_east:")
+    st.session_state.checktoast=0
 
    
 with right:
@@ -532,10 +565,12 @@ if container.button("Another Puzzle", icon=":material/autorenew:"):
     st.session_state.diff=diff
     st.session_state.hintno=0
     st.session_state.congrats_shown = False
-
-    st.toast("Good luck!", icon=":material/thumbs_up_double:")
+    st.session_state.anothertoast=1
     st.rerun()
 
+if st.session_state.anothertoast==1:
+    st.toast("Good luck!", icon=":material/thumbs_up_double:")
+    st.session_state.anothertoast=0
 
 st.space(size="large")
 

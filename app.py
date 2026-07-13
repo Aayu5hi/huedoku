@@ -3,9 +3,14 @@ import streamlit as st
 from streamlit_javascript import st_javascript
 from streamlit_image_coordinates import streamlit_image_coordinates
 from boxgen import newhue #it generates new puzzles and returns two arrays, first one with a few valid values and rest being zeros, and a second one which is fully solved
-#from streamlit_javascript import st_javascript
+import base64
 
-st.set_page_config(page_title="Infinity Huedoku - Unlimited Color Sudoku", page_icon="🎨", initial_sidebar_state="collapsed")
+
+
+
+st.set_page_config(page_title="Huedoku Infinity - Unlimited Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="collapsed")
+
+
 
 
 screen_width = st_javascript("window.innerWidth")
@@ -24,6 +29,11 @@ with st.sidebar:
     st.title(":rainbow[Huedoku]")
     st.caption("🟥 🟧 🟨 🟩 🟦 🟪")
     #helpbut = st.button("How To Play")
+    with st.expander("What is Huedoku?"):
+            st.warning("""
+            Huedoku replaces Sudoku's numbers with colors while keeping the same logical challenge.
+
+            """)
     with st.expander("How To Play?"):
         #if st.button("Instructions"):
             st.info("""
@@ -57,13 +67,18 @@ with st.sidebar:
     if is_mobile:
         display_width = 320
 
-#icon=":material/background_dot_large:"
+@st.cache_data
+def load_background_b64(path):
+    with open(path, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+    
 if st.session_state.background != "None":
     path = backgrounds[st.session_state.background]
+    bg_b64 = load_background_b64(path)
 
-    with open(path, "rb") as f:
-        import base64
-        img = base64.b64encode(f.read()).decode()
+    #with open(path, "rb") as f:
+        
+    #    img(the bgb64) = base64.b64encode(f.read()).decode()
 
     st.markdown(
         f"""
@@ -71,7 +86,7 @@ if st.session_state.background != "None":
         .stApp {{
             background-image:
                 linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
-                url("data:image/jpeg;base64,{img}");
+                url("data:image/jpeg;base64,{bg_b64}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -92,6 +107,13 @@ if "box" not in st.session_state:
 
 if "q" not in st.session_state:
     st.session_state.q=0
+
+if "clicky" not in st.session_state:
+    st.session_state.clicky=0
+
+if "congrats_shown" not in st.session_state:
+    st.session_state.congrats_shown = False
+
 
 if "checksno" not in st.session_state:
     st.session_state.checksno=0
@@ -243,10 +265,14 @@ def playing(x,y):
 
     elif st.session_state.box[a,b]==st.session_state.q:
         st.session_state.box[a,b]=0
+        st.session_state.clicky+=1
 
 
-    else: st.session_state.box[a,b]=st.session_state.q
+    else: 
+        st.session_state.box[a,b]=st.session_state.q
+        st.session_state.clicky+=1
 
+#cll4, cll1, cll2, cll3, cll5, cll6 = st.columns([1.5,1.3,1,1,1,1])
 
 
 def wrongplaying(x,y):
@@ -261,136 +287,157 @@ def wrongplaying(x,y):
     p[:]=hex
 
 
+@st.fragment
+def board():
+        
+    repaint()
 
-repaint()
+    left, center, right = st.columns([0.14, 2, 0.01])
 
-left, center, right = st.columns([0.14, 2, 0.01])
+    with center:
+        
 
-with center:
+        click=streamlit_image_coordinates(source=img,  width=display_width, key="board")
+        if click and click != st.session_state.last_click:
+            st.session_state.last_click = click
+            scale = 600 / display_width
+            x=click["x"] * scale
+            y=click["y"] * scale
+
+            playing(y, x)
+            #st.session_state.clicky+=1
+            #st.rerun(scope="fragment")
+            try:
+                st.rerun(scope="fragment")
+            except st.errors.StreamlitAPIException:
+                st.rerun()
+            #repaint() #1 step lag
+    solved_now=np.array_equal(st.session_state.box, st.session_state.solved)
+    if solved_now and not st.session_state.get("congrats_shown",False):
+        st.balloons()
+        st.balloons()
+        f1,f2,f3 =st.columns([1.2,4,0.5])
+        with f2:
+            st.write("## 🎈CONGRATULATIONS!🎈")
+        st.write("#### You've solved it! Every color is perfectly placed. Try Out Another Puzzle!")
+        #st.write("### Try Out Another Puzzle!")
+        st.toast("You solved it!", icon="🎉")
+    elif not solved_now:
+        st.session_state.congrats_shown = False
+
     
 
-    click=streamlit_image_coordinates(source=img,  width=display_width, key="board")
-    if click and click != st.session_state.last_click:
-        st.session_state.last_click = click
-        scale = 600 / display_width
-        x=click["x"] * scale
-        y=click["y"] * scale
 
-        playing(y, x)
-        st.rerun()
-        #repaint() #1 step lag
+
+
+board()
 
 #st.divider()
-if np.array_equal(st.session_state.box, st.session_state.solved):
-    st.balloons()
-    st.balloons()
-    f1,f2,f3 =st.columns([1.2,4,0.5])
-    with f2:
-        st.write("## 🎈CONGRATULATIONS!🎈")
-    st.write("#### You've solved it! Every color is perfectly placed. Try Out Another Puzzle!")
-    #st.write("### Try Out Another Puzzle!")
-    st.toast("You solved it!", icon="🎉")
-
-
 #st.session_state=q but not yet
 #st.session_state.q=0
 
 st.space(size="small")
 
+@st.fragment
+def color_and_stats():
+        
+    selectcol_text='''
+    ##### Tap a color to select it.
+    '''
+    container3 = st.container(border=True)
 
-selectcol_text='''
-##### Tap a color to select it.
-'''
-container3 = st.container(border=True)
+    container3.badge("Select a color, then click a cell to place it!", icon="🎨",color="violet", help=selectcol_text)
 
-container3.badge("Select a color, then click a cell to place it!", icon="🎨",color="violet", help=selectcol_text)
+    col1, col2, col3, col4, col5, col6 = container3.columns([1.1, 0.95, 0.975, 1.15, 1.15, 1])
 
-col1, col2, col3, col4, col5, col6 = container3.columns([1.1, 0.95, 0.975, 1.15, 1.15, 1])
+    with col1:
+        if st.button("GREEN", icon="🟢"):
+            st.session_state.q=1
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col1:
-    if st.button("GREEN", icon="🟢"):
-        st.session_state.q=1
-        st.session_state.checkbut = 0
-        st.rerun()
+    with col2:
+        if st.button("PINK", icon="🎀"):
+            st.session_state.q=2
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col2:
-    if st.button("PINK", icon="🎀"):
-        st.session_state.q=2
-        st.session_state.checkbut = 0
-        st.rerun()
+    with col3:
+        if st.button("BLUE", icon="🔵"):
+            st.session_state.q=3
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col3:
-    if st.button("BLUE", icon="🔵"):
-        st.session_state.q=3
-        st.session_state.checkbut = 0
-        st.rerun()
+    with col4:
+        if st.button("YELLOW", icon="🟡"):
+            st.session_state.q=4
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col4:
-    if st.button("YELLOW", icon="🟡"):
-        st.session_state.q=4
-        st.session_state.checkbut = 0
-        st.rerun()
+    with col5:
+        if st.button("PURPLE", icon="🟣"):
+            st.session_state.q=5
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col5:
-    if st.button("PURPLE", icon="🟣"):
-        st.session_state.q=5
-        st.session_state.checkbut = 0
-        st.rerun()
+    with col6:
+        if st.button("RED", icon="🔴"):
+            st.session_state.q=6
+            st.session_state.checkbut = 0
+            st.rerun(scope="fragment")
 
-with col6:
-    if st.button("RED", icon="🔴"):
-        st.session_state.q=6
-        st.session_state.checkbut = 0
-        st.rerun()
-
-#st.divider()
-st.space(size="xsmall")
-
-
-#container4 = st.container(border=True)
-cll4, cll1, cll2, cll3, cll5, _ = st.columns([1.5,1.3,1,1,1,1])
-
-cll4.metric("","STATS:")
-
-if st.session_state.q==1:
-    metriccolor="Green"
-elif st.session_state.q==2:
-    metriccolor="Pink"
-elif st.session_state.q==3:
-    metriccolor="Blue"
-elif st.session_state.q==4:
-    metriccolor="Yellow"
-elif st.session_state.q==5:
-    metriccolor="Purple"
-elif st.session_state.q==6:
-    metriccolor="Red"
-else: metriccolor="None"
-
-cll1.metric("Colour", metriccolor, border=False)
-
-cll2.metric("Hints Used", st.session_state.hintno, border=False)
-
-if st.session_state.diff < 12:
-    deltad = "Hard"
-    delta_colord = "inverse"    
-elif st.session_state.diff < 21:
-    deltad = "Medium"
-    delta_colord = "off"    
-else:
-    deltad = "Easy"
-    delta_colord = "normal"
-
-cll3.metric(
-    "Difficulty",
-    st.session_state.diff,
-    delta=deltad,
-    delta_color=delta_colord,
-    border=False,
-)
-#cll3.metric("Difficulty", st.session_state.diff, border=False)
+    #st.divider()
+    st.space(size="xsmall")
 
 
-cll5.metric("Checks", st.session_state.checksno, border=False)
+    #container4 = st.container(border=True)
+    cll4, cll1, cll2, cll3, cll5, cll6 = st.columns([1.5,1.3,1,1,1,1])
+
+    cll4.metric("","STATS:")
+
+    if st.session_state.q==1:
+        metriccolor="Green"
+    elif st.session_state.q==2:
+        metriccolor="Pink"
+    elif st.session_state.q==3:
+        metriccolor="Blue"
+    elif st.session_state.q==4:
+        metriccolor="Yellow"
+    elif st.session_state.q==5:
+        metriccolor="Purple"
+    elif st.session_state.q==6:
+        metriccolor="Red"
+    else: metriccolor="None"
+
+    cll1.metric("Colour", metriccolor, border=False)
+
+    cll2.metric("Hints Used", st.session_state.hintno, border=False)
+
+    if st.session_state.diff < 12:
+        deltad = "Hard"
+        delta_colord = "inverse"    
+    elif st.session_state.diff < 21:
+        deltad = "Medium"
+        delta_colord = "off"    
+    else:
+        deltad = "Easy"
+        delta_colord = "normal"
+
+    cll3.metric(
+        "Difficulty",
+        st.session_state.diff,
+        delta=deltad,
+        delta_color=delta_colord,
+        border=False,
+    )
+    #cll3.metric("Difficulty", st.session_state.diff, border=False)
+
+
+    cll5.metric("Checks", st.session_state.checksno, border=False)
+    cll6.metric("Moves", st.session_state.clicky, border=False)
+
+    #st.session_state.clicky
+color_and_stats()
 
 
 #st.write("",st.session_state.q)
@@ -425,6 +472,8 @@ with left:
         #if pzzaz:
         #    st.session_state.hintno=0
         st.session_state.hintno+=1
+        st.toast("Here's one corrected cell", icon=":material/check_circle:")
+
         st.rerun()
 
 def solved_paint():
@@ -477,9 +526,14 @@ if container.button("Another Puzzle", icon=":material/autorenew:"):
     st.session_state.box = emptarr.copy()
     st.session_state.startstate = emptarr.copy()
     st.session_state.solved = solvearr.copy()
-    st.session_state.last_click = None
+    #st.session_state.last_click = None
+    st.session_state.clicky=0
+    st.session_state.checksno=0
     st.session_state.diff=diff
     st.session_state.hintno=0
+    st.session_state.congrats_shown = False
+
+    st.toast("Good luck!", icon=":material/thumbs_up_double:")
     st.rerun()
 
 
@@ -509,7 +563,7 @@ Fill every row, column, and box with all colors. Each color must appear exactly 
                     
 """)
 
-container2.caption("Play unlimited color sudoku puzzles online. Solve new puzzles instantly, choose your difficulty, and enjoy an endless collection of handcrafted color logic puzzles.")
+container2.caption("Play Huedoku, a free online color Sudoku game with unlimited puzzles. Choose your difficulty, solve colorful logic challenges, use hints when you're stuck, and enjoy endless brain-training fun.")
 container2.markdown("""
                     
 #### :rainbow[Happy Playing!]
@@ -526,9 +580,11 @@ def nuhuh():
     better ui of the colour buttons
     fixed state of a few selected colours with grey lil dots/circles (done)
     time showed once completed to say how long it took for them to solve it
+    phone compatible (done)
+    visual delayed glitch fix on widget clicks (done)
 
-    phone compatible
     new hue generator logic (backtracking application)
+    time imported, add time took, puzzles solved, and today, more buttons like undo/redo, black a cell
     """
 
 lm,cm,rm=st.columns([2,2,1.8])

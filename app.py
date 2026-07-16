@@ -4,6 +4,7 @@ from streamlit_javascript import st_javascript
 from streamlit_image_coordinates import streamlit_image_coordinates
 from boxgen import newhue #it generates new puzzles and returns two arrays, first one with a few valid values and rest being zeros, and a second one which is fully solved
 import base64
+#import streamlit.components.v1 as components
 
 
 
@@ -11,6 +12,23 @@ import base64
 st.set_page_config(page_title="Huedoku Infinity - Unlimited Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="collapsed")
 
 
+GA_ID = "G-13908RVXYW"
+
+
+st.html(
+    f"""
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){{dataLayer.push(arguments);}}
+      gtag('js', new Date());
+
+      gtag('config', '{GA_ID}');
+    </script>
+    """,
+)
 
 
 screen_width = st_javascript("window.innerWidth")
@@ -66,11 +84,29 @@ with st.sidebar:
     if is_mobile:
         display_width = 320
 
+if display_width<599:
+    dswd=True
+else: dswd=False
+
+is_dark = st_javascript("""
+
+window.matchMedia('(prefers-color-scheme: dark)').matches
+
+""")
+
+
+if is_dark is False:
+    overlay ="rgba(255,255,255,0.65), rgba(255,255,255,0.65)"    # darken image
+else:
+    overlay ="rgba(0,0,0,0.6), rgba(0,0,0,0.8)"   # lighten image
+
+
 @st.cache_data
 def load_background_b64(path):
     with open(path, "rb") as f:
         return base64.b64encode(f.read()).decode()
     
+
 if st.session_state.background != "None":
     path = backgrounds[st.session_state.background]
     bg_b64 = load_background_b64(path)
@@ -79,12 +115,15 @@ if st.session_state.background != "None":
         
     #    img(the bgb64) = base64.b64encode(f.read()).decode()
 
+
+
+
     st.markdown(
         f"""
         <style>
         .stApp {{
             background-image:
-                linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                linear-gradient({overlay}),
                 url("data:image/jpeg;base64,{bg_b64}");
             background-size: cover;
             background-position: center;
@@ -112,7 +151,6 @@ if "clicky" not in st.session_state:
 
 if "congrats_shown" not in st.session_state:
     st.session_state.congrats_shown = False
-
 
 if "checksno" not in st.session_state:
     st.session_state.checksno=0
@@ -239,15 +277,7 @@ def repaint():
 
     dark_edges()
 
-r1,r2,r3=st.columns([1,4,1])
-with r3:
-    resi=st.button("Resize")
-    if resi:
-        if st.session_state.resi<2:
-            st.session_state.resi+=1
-            st.rerun()
-        else:
-            st.toast("No changes needed.")
+
 
 st.divider()
 img = np.full((600, 600, 3), [230,230,230], dtype=np.uint8)
@@ -360,17 +390,27 @@ board()
 
 st.space(size="small")
 
+
+
 @st.fragment
 def color_and_stats():
         
     selectcol_text='''
-    ##### Tap a color to select it.
+    Tap a color to select it.
     '''
     container3 = st.container(border=True)
 
     container3.badge("Select a color, then click a cell to place it!", icon="🎨",color="violet", help=selectcol_text)
 
-    col1, col2, col3, col4, col5, col6 = container3.columns([1.1, 0.95, 0.975, 1.15, 1.15, 1])
+
+    if dswd:
+        col1, col2, col3 = container3.columns([1,1,1])
+        col4, col5, col6 = container3.columns([1,1,1])
+        
+    else:
+        col1, col2, col3, col4, col5, col6 = container3.columns([1.1, 0.95, 0.975, 1.15, 1.15, 1])
+
+
 
     with col1:
         if st.button("GREEN", icon="🟢"):
@@ -411,9 +451,14 @@ def color_and_stats():
     #st.divider()
     st.space(size="xsmall")
 
+    if dswd:
+        cll4, cll1, cll2 = st.columns([1,1,1])
+        cll3, cll5, cll6=st.columns([1,1,1])
+        pass
 
     #container4 = st.container(border=True)
-    cll4, cll1, cll2, cll3, cll5, cll6 = st.columns([1.5,1.3,1,1,1,1])
+    else:
+        cll4, cll1, cll2, cll3, cll5, cll6 = st.columns([1.5,1.3,1,1,1,1])
 
     cll4.metric(" ","STATS:", border=False)
 
@@ -485,8 +530,11 @@ hint_text="""
 **Use Hint if stuck.** \n
 Hint reveals the correct colour of a random incorrect or empty cell.
 """
-
-left, middle, right, _ = st.columns([0.9,1,3,1])
+st.write(overlay)
+if dswd:
+    left, middle, right = st.columns([1,1,1])
+else:
+    left, middle, right, _ = st.columns([0.9,1,3,1])
 
 with left:
     if st.button("Hint", help=hint_text, icon=":material/search:", icon_position="left"):
@@ -501,7 +549,7 @@ with left:
         st.rerun()
 
 if st.session_state.hinttoast==1:
-    st.toast("Here's one corrected cell", icon=":material/check_circle:")
+    st.toast("Here's a corrected cell", icon=":material/check_circle:")
     st.session_state.hinttoast=0
 
 

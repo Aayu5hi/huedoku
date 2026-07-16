@@ -530,7 +530,6 @@ hint_text="""
 **Use Hint if stuck.** \n
 Hint reveals the correct colour of a random incorrect or empty cell.
 """
-st.write(overlay)
 if dswd:
     left, middle, right = st.columns([1,1,1])
 else:

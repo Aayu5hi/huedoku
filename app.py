@@ -11,23 +11,32 @@ import base64
 
 st.set_page_config(page_title="Huedoku Infinity - Unlimited Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="collapsed")
 
-
-#GA_ID = "G-13908RVXYW"
-
+GA_ID = "G-13908RVXYW"
 
 st.html(
-    """
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-13908RVXYW"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-13908RVXYW');
-</script>
-"""
-)
+    f"""
+    <script>
+    if (!window.__huedokuGAInitialized) {{
+        window.__huedokuGAInitialized = true;
 
+        window.dataLayer = window.dataLayer || [];
+
+        window.gtag = function() {{
+            window.dataLayer.push(arguments);
+        }};
+
+        window.gtag('js', new Date());
+        window.gtag('config', '{GA_ID}');
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id={GA_ID}';
+        document.head.appendChild(script);
+    }}
+    </script>
+    """,
+    unsafe_allow_javascript=True
+)
 
 screen_width = st_javascript("window.innerWidth")
 

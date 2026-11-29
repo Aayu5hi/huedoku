@@ -40,7 +40,17 @@ class HuedokuServer(Server):
                     rf"/({re.escape(VERIFICATION_FILE)})",
                     tornado.web.StaticFileHandler,
                     {"path": str(PROJECT_DIR)},
-                )
+                ),
+                (
+                    r"/(sitemap\.xml)",
+                    tornado.web.StaticFileHandler,
+                    {"path": str(PROJECT_DIR)},
+                ),
+                (
+                    r"/(robots\.txt)",
+                    tornado.web.StaticFileHandler,
+                    {"path": str(PROJECT_DIR)},
+                ),
             ],
         )
 

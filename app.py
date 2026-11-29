@@ -9,7 +9,7 @@ import base64
 
 
 
-st.set_page_config(page_title="Huedoku Infinity - Unlimited Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Huedoku Infinity | Free Online Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="collapsed")
 
 GA_ID = "G-13908RVXYW"
 
@@ -33,6 +33,56 @@ st.html(
         script.src = 'https://www.googletagmanager.com/gtag/js?id={GA_ID}';
         document.head.appendChild(script);
     }}
+    </script>
+    """,
+    unsafe_allow_javascript=True
+)
+
+st.html(
+    """
+    <script>
+    function setMeta(selector, attributes) {
+        let element = document.head.querySelector(selector);
+
+        if (!element) {
+            element = document.createElement("meta");
+            document.head.appendChild(element);
+        }
+
+        Object.entries(attributes).forEach(([key, value]) => {
+            element.setAttribute(key, value);
+        });
+    }
+
+    setMeta('meta[name="description"]', {
+        name: "description",
+        content: "Play Huedoku Infinity, a free online color Sudoku game. Generate unlimited puzzles, challenge your logic, use hints and enjoy a colorful twist on classic Sudoku."
+    });
+
+    setMeta('meta[property="og:title"]', {
+        property: "og:title",
+        content: "Huedoku Infinity | Free Online Color Sudoku"
+    });
+
+    setMeta('meta[property="og:description"]', {
+        property: "og:description",
+        content: "A colorful twist on classic Sudoku. Generate puzzles, test your logic and play for free."
+    });
+
+    setMeta('meta[property="og:type"]', {
+        property: "og:type",
+        content: "website"
+    });
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+
+    if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+    }
+
+    canonical.href = "https://huedoku-infinity.onrender.com/";
     </script>
     """,
     unsafe_allow_javascript=True

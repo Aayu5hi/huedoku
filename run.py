@@ -127,9 +127,7 @@ def inject_seo_metadata():
 inject_seo_metadata()
 
 
-# --------------------------------------------------
 # CUSTOM STREAMLIT SERVER
-# --------------------------------------------------
 
 class HuedokuServer(Server):
 
@@ -153,6 +151,11 @@ class HuedokuServer(Server):
                     r"/(robots\.txt)",
                     tornado.web.StaticFileHandler,
                     {"path": str(PROJECT_DIR)},
+                ),
+                (
+                    r"/backgrounds/(.*)",
+                    tornado.web.StaticFileHandler,
+                    {"path": str(PROJECT_DIR / "backgrounds")},
                 ),
             ],
         )

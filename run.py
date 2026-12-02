@@ -59,10 +59,9 @@ href="https://huedoku-infinity.onrender.com/">
 
 
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Huedoku">
 
 <meta property="og:title"
-content="Huedoku - Free Online Color Sudoku">
+content="Huedoku - Unlimited Free Online Color Sudoku">
 
 <meta property="og:description"
 content="Play free online color Sudoku puzzles on Huedoku. Explore unlimited puzzles and challenge your logic.">
@@ -73,10 +72,25 @@ content="https://huedoku-infinity.onrender.com/">
 <meta property="og:image"
 content="https://huedoku-infinity.onrender.com/backgrounds/og-image.png">
 
+
+<!-- Huedoku website identity -->
+<meta property="og:site_name" content="Huedoku Infinity">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Huedoku Infinity",
+  "alternateName": "Huedoku",
+  "url": "https://huedoku-infinity.onrender.com/"
+}
+</script>
+
+
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="761">
 <meta property="og:image:alt"
-content="Huedoku - Free Online Color Sudoku Puzzle Game">
+content="Huedoku - Unlimited Free Online Color Sudoku Puzzle Game">
 
 <meta name="twitter:image"
 content="https://huedoku-infinity.onrender.com/backgrounds/og-image.png">
@@ -84,7 +98,7 @@ content="https://huedoku-infinity.onrender.com/backgrounds/og-image.png">
 <meta name="twitter:card" content="summary">
 
 <meta name="twitter:title"
-content="Huedoku - Free Online Color Sudoku">
+content="Huedoku - Unlimited Free Online Color Sudoku">
 
 <meta name="twitter:description"
 content="Play unlimited colorful Sudoku puzzles for free on Huedoku.">
@@ -109,7 +123,7 @@ def inject_seo_metadata():
     # Set the initial HTML page title
     html, title_count = re.subn(
         r"<title>.*?</title>",
-        "<title>Huedoku Infinity - Free Online Color Sudoku</title>",
+        "<title>Huedoku Infinity - Unlimited Free Online Color Sudoku</title>",
         html,
         count=1,
         flags=re.IGNORECASE | re.DOTALL
@@ -124,7 +138,7 @@ def inject_seo_metadata():
         r"<noscript>.*?</noscript>",
         """<noscript>
         <div>
-            <h1>Huedoku Infinity - Free Online Color Sudoku</h1>
+            <h1>Huedoku Infinity - Unlimited Free Online Color Sudoku</h1>
             <p>
                 Play Huedoku Infinity, a free online color Sudoku puzzle game.
                 Generate unlimited puzzles, choose colors, use hints,

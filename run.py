@@ -49,6 +49,15 @@ href="https://huedoku-infinity.onrender.com/">
 
 <meta name="theme-color" content="#20221F">
 
+
+<link rel="icon"
+      type="image/png"
+      href="https://huedoku-infinity.onrender.com/backgrounds/logo.png">
+
+<link rel="shortcut icon"
+      href="https://huedoku-infinity.onrender.com/backgrounds/logo.png">
+
+
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Huedoku">
 
@@ -100,7 +109,7 @@ def inject_seo_metadata():
     # Set the initial HTML page title
     html, title_count = re.subn(
         r"<title>.*?</title>",
-        "<title>Huedoku - Free Online Color Sudoku</title>",
+        "<title>Huedoku Infinity - Free Online Color Sudoku</title>",
         html,
         count=1,
         flags=re.IGNORECASE | re.DOTALL
@@ -108,6 +117,28 @@ def inject_seo_metadata():
 
     if title_count == 0:
         raise RuntimeError("Could not find the existing HTML title.")
+
+
+    # Replace Streamlit's default noscript message
+    html, noscript_count = re.subn(
+        r"<noscript>.*?</noscript>",
+        """<noscript>
+        <div>
+            <h1>Huedoku Infinity - Free Online Color Sudoku</h1>
+            <p>
+                Play Huedoku Infinity, a free online color Sudoku puzzle game.
+                Generate unlimited puzzles, choose colors, use hints,
+                and challenge your logical thinking.
+            </p>
+        </div>
+        </noscript>""",
+        html,
+        count=1,
+        flags=re.IGNORECASE | re.DOTALL
+    )
+
+    if noscript_count == 0:
+        print("Warning: Could not find the noscript element.")
 
     # Insert metadata into the existing head
     if "<head>" not in html:

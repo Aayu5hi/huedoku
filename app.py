@@ -9,7 +9,7 @@ import base64
 
 
 
-st.set_page_config(page_title="Huedoku Infinity | Free Online Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="auto")
+st.set_page_config(page_title="Huedoku Infinity | Unlimited Huedoku – Free Online Color Sudoku", page_icon="backgrounds/logo.png", initial_sidebar_state="auto")
 
 GA_ID = "G-13908RVXYW"
 

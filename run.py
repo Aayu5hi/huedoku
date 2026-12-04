@@ -81,7 +81,7 @@ content="https://huedoku-infinity.onrender.com/backgrounds/og-image.png">
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Huedoku Infinity",
-  "alternateName": "Huedoku",
+  "alternateName": ["Huedoku", "Huedoku Unlimited", "Unlimited Huedoku"],
   "url": "https://huedoku-infinity.onrender.com/"
 }
 </script>
@@ -106,42 +106,52 @@ content="Play unlimited colorful Sudoku puzzles for free on Huedoku.">
 <!-- END HUEDOKU SEO METADATA -->
 """
 
+SEO_BODY_CONTENT = """
+<div id="seo-static-content" style="background:#20221F; color:#d0d0d0; font-family:sans-serif; padding:16px; max-width:800px; margin:0 auto; font-size:14px; line-height:1.6;">
+    <h1 style="font-size:20px; color:#ffffff; margin-bottom:8px;">Huedoku Infinity – Unlimited Free Online Color Sudoku</h1>
+    <p>
+        Play <strong>Huedoku Infinity</strong> (also known as <strong>Huedoku Unlimited</strong>), a free online color Sudoku puzzle game. 
+        Enjoy <strong>unlimited Huedoku</strong> boards generated on demand—replace traditional numbers with vibrant colors, 
+        choose multiple difficulty levels, use smart hints, and challenge your visual logic.
+    </p>
+</div>
+"""
 
 def inject_seo_metadata():
     if not STREAMLIT_INDEX.is_file():
-        raise FileNotFoundError(
-            f"Streamlit HTML template not found: {STREAMLIT_INDEX}"
-        )
+        raise FileNotFoundError(f"Streamlit HTML template not found: {STREAMLIT_INDEX}")
 
     html = STREAMLIT_INDEX.read_text(encoding="utf-8")
 
-    # Prevent duplicate metadata
     if "HUEDOKU SEO METADATA" in html:
         print("Huedoku SEO metadata already present.")
         return
 
-    # Set the initial HTML page title
+    # 1. Title optimized for "Huedoku Infinity", "Huedoku Unlimited", and "Unlimited Huedoku"
     html, title_count = re.subn(
         r"<title>.*?</title>",
-        "<title>Huedoku Infinity - Unlimited Free Online Color Sudoku</title>",
+        "<title>Huedoku Infinity | Unlimited Huedoku – Free Online Color Sudoku</title>",
         html,
         count=1,
         flags=re.IGNORECASE | re.DOTALL
     )
-
     if title_count == 0:
         raise RuntimeError("Could not find the existing HTML title.")
 
+    # 2. Inject metadata into <head>
+    if "<head>" not in html:
+        raise RuntimeError("Could not find HTML head element.")
+    html = html.replace("<head>", "<head>\n" + SEO_METADATA, 1)
 
-    # Replace Streamlit's default noscript message
+    # 3. Replace Streamlit's default noscript message as a non-JS fallback
     html, noscript_count = re.subn(
         r"<noscript>.*?</noscript>",
         """<noscript>
         <div>
-            <h1>Huedoku Infinity - Unlimited Free Online Color Sudoku</h1>
+            <h1>Huedoku Infinity | Unlimited Huedoku – Free Online Color Sudoku</h1>
             <p>
-                Play Huedoku Infinity, a free online color Sudoku puzzle game.
-                Generate unlimited puzzles, choose colors, use hints,
+                Play Huedoku Infinity (Huedoku Unlimited), a free online color Sudoku puzzle game.
+                Generate unlimited Huedoku puzzles, choose colors, use hints,
                 and challenge your logical thinking.
             </p>
         </div>
@@ -150,23 +160,23 @@ def inject_seo_metadata():
         count=1,
         flags=re.IGNORECASE | re.DOTALL
     )
-
     if noscript_count == 0:
         print("Warning: Could not find the noscript element.")
 
-    # Insert metadata into the existing head
-    if "<head>" not in html:
-        raise RuntimeError("Could not find HTML head element.")
 
-    html = html.replace(
-        "<head>",
-        "<head>\n" + SEO_METADATA,
-        1
+    html, body_count = re.subn(
+        r"(<body[^>]*>)",
+        r"\1\n" + SEO_BODY_CONTENT,
+        html,
+        count=1,
+        flags=re.IGNORECASE,
     )
+    if body_count == 0:
+        raise RuntimeError("Could not find HTML body element.")
+
 
     STREAMLIT_INDEX.write_text(html, encoding="utf-8")
-
-    print("Huedoku SEO metadata injected successfully.")
+    print("Huedoku SEO metadata and static body content injected successfully.")
 
 
 inject_seo_metadata()
@@ -180,7 +190,7 @@ class HuedokuServer(Server):
         app = super()._create_app()
 
         app.add_handlers(
-            r"huedoku-infinity\.onrender\.com$",
+            r".*",
             [
                 (
                     rf"/({re.escape(VERIFICATION_FILE)})",

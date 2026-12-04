@@ -2,7 +2,6 @@ import os
 import re
 from pathlib import Path
 
-# Configure Streamlit for Render
 os.environ["STREAMLIT_SERVER_USESTARLETTE"] = "false"
 os.environ["STREAMLIT_SERVER_ADDRESS"] = "0.0.0.0"
 os.environ["STREAMLIT_SERVER_PORT"] = os.environ.get("PORT", "8501")

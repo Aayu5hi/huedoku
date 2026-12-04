@@ -8,7 +8,7 @@
 
 Huedoku is a browser-based Sudoku puzzle game that reimagines the traditional number-placement puzzle through a colorful interface. It combines familiar Sudoku mechanics with a visually distinctive design, offering an interactive experience for both casual players and puzzle enthusiasts.
 
-**Live Demo:** [huedoku-infinity.onrender.com](https://huedoku-infinity.onrender.com/)
+**Live Demo:** [Play Huedoku Infinity (Unlimited Color Sudoku)](https://huedoku-infinity.onrender.com/)
 
 ## Overview
 

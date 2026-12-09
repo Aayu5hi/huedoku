@@ -193,7 +193,7 @@ if st.session_state.background != "None":
     
 
 if "box" not in st.session_state:
-    dificulty=10 #can change with a slider, not added yet
+    dificulty=14 #can change with a slider done
 
     emptarr, solvearr = newhue(dificulty)
     st.session_state.box = emptarr.copy()

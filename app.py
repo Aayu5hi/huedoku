@@ -421,14 +421,15 @@ def board():
             except st.errors.StreamlitAPIException:
                 st.rerun()
             #repaint() #1 step lag
-    solved_now=np.array_equal(st.session_state.box, st.session_state.solved)
-    if solved_now and not st.session_state.get("congrats_shown",False):
+    solved_now=is_valid_solution(st.session_state.box, st.session_state.startstate)
+    if solved_now and not st.session_state.congrats_shown:
+        st.session_state.congrats_shown = True
         st.balloons()
         st.balloons()
         f1,f2,f3 =st.columns([1.2,4,0.5])
         with f2:
             st.write("## 🎈CONGRATULATIONS!🎈")
-        st.write("#### You've solved it! Every color is perfectly placed. Try Out Another Puzzle!")
+        st.write("#### You've solved it! All colors are perfectly placed. Try Out Another Puzzle!")
         #st.write("### Try Out Another Puzzle!")
         st.toast("You solved it!", icon="🎉")
     elif not solved_now:

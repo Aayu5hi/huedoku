@@ -364,6 +364,8 @@ def color_editor(q):
 
 
 def playing(x,y):
+    if st.session_state.congrats_shown:
+        return
     st.session_state.checkbut = 0
     
     a=min(int(x/100),5)
@@ -395,6 +397,41 @@ def wrongplaying(x,y):
     hex=color_editor(st.session_state.q)
     p[:]=hex
 
+def is_valid_solution(grid, original):
+    n = grid.shape[0]
+
+    # Every cell must be filled
+    if np.any(grid == 0):
+        return False
+
+    # Original clues must remain unchanged
+    fixed_cells = original != 0
+    if not np.array_equal(grid[fixed_cells], original[fixed_cells]):
+        return False
+
+    # Every row must contain all colours exactly once
+    expected = set(range(1, n + 1))
+
+    for row in grid:
+        if set(row) != expected:
+            return False
+
+    # Every column must contain all colours exactly once
+    for col in grid.T:
+        if set(col) != expected:
+            return False
+
+    # Check 2×3 subgrids (your 6×6 Sudoku)
+    box_rows = 2
+    box_cols = 3
+
+    for r in range(0, n, box_rows):
+        for c in range(0, n, box_cols):
+            subgrid = grid[r:r+box_rows, c:c+box_cols]
+            if set(subgrid.flatten()) != expected:
+                return False
+
+    return True
 
 @st.fragment
 def board():
@@ -429,13 +466,12 @@ def board():
         f1,f2,f3 =st.columns([1.2,4,0.5])
         with f2:
             st.write("## 🎈CONGRATULATIONS!🎈")
-        st.write("#### You've solved it! All colors are perfectly placed. Try Out Another Puzzle!")
+        st.write("#### Beautifully solved! You've mastered every color. Try Out Another Puzzle!")
         #st.write("### Try Out Another Puzzle!")
         st.toast("You solved it!", icon="🎉")
     elif not solved_now:
         st.session_state.congrats_shown = False
 
-    
 
 
 

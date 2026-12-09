@@ -213,7 +213,7 @@ if "checksno" not in st.session_state:
     st.session_state.checksno=0
 
 if "diff" not in st.session_state:
-    st.session_state.diff=10
+    st.session_state.diff=14
 
 if "hintno" not in st.session_state:
     st.session_state.hintno=0

@@ -651,7 +651,7 @@ diff = container.slider(
 "Select difficulty. More starting cells = easier puzzle. (Number of clues displayed at the beginning)",
 min_value=2,
 max_value=34,
-value=10,
+value=14,
 step=1
 )
 
